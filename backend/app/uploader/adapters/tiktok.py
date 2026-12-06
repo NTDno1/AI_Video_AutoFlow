@@ -39,17 +39,14 @@ async def upload_to_tiktok_studio(
 
     async with BROWSER_SEMAPHORE:
         with mutex.lock_scope(channel_id, f"upload_tt_{job_id}") as profile_dir:
-            from playwright.async_api import async_playwright
-
-            page = None
             try:
-                async with async_playwright() as p:
-                    async with _open_chrome_session(p, profile_dir) as (_context, page):
+                async with _open_chrome_session(profile_dir) as (_context, page):
+                    try:
                         caption = str(metadata.get("caption") or job_id)[:220]
                         if is_unverified_retry:
                             step = "idempotency_check"
                             await page.goto(selectors["content_list_url"], wait_until="domcontentloaded", timeout=45000)
-                            await asyncio.sleep(2.5)
+                            await asyncio.sleep(3.0)
                             body = (await page.inner_text("body"))[:8000]
                             if caption[:24].lower() in body.lower():
                                 return UploadResult(
@@ -60,7 +57,13 @@ async def upload_to_tiktok_studio(
 
                         step = "navigate_studio"
                         await page.goto(selectors["studio_url"], wait_until="domcontentloaded", timeout=45000)
-                        await asyncio.sleep(3.0)
+                        await asyncio.sleep(4.5)
+
+                        file_input = page.locator(selectors["file_input"]).first
+                        try:
+                            await file_input.wait_for(state="attached", timeout=10000)
+                        except Exception:
+                            pass
 
                         auth_reason = await detect_auth_required(page, selectors["auth_indicators"])
                         if auth_reason:
@@ -72,47 +75,54 @@ async def upload_to_tiktok_studio(
                             )
 
                         step = "select_file"
-                        file_input = page.locator(selectors["file_input"]).first
+                        await file_input.wait_for(state="attached", timeout=20000)
                         await file_input.set_input_files(str(video_path))
-                        await page.locator(selectors["caption_editor"]).first.wait_for(state="visible", timeout=25000)
+                        await page.locator(selectors["caption_editor"]).first.wait_for(state="visible", timeout=30000)
 
                         step = "fill_caption"
                         await human_type(page, selectors["caption_editor"], caption)
 
                         if visibility == "private" and "visibility_private_option" in selectors:
                             try:
-                                await human_move_and_click(page, selectors["visibility_select"], timeout_ms=4000)
-                                await human_move_and_click(page, selectors["visibility_private_option"], timeout_ms=4000)
+                                await human_move_and_click(page, selectors["visibility_select"], timeout_ms=5000)
+                                await human_move_and_click(page, selectors["visibility_private_option"], timeout_ms=5000)
                             except Exception:
                                 pass
 
                         if metadata.get("ai_disclosure", True):
                             try:
-                                await human_move_and_click(page, selectors["show_more_toggle"], timeout_ms=4000)
-                                await human_move_and_click(page, selectors["ai_generated_switch"], timeout_ms=4000)
+                                await human_move_and_click(page, selectors["show_more_toggle"], timeout_ms=5000)
+                                await human_move_and_click(page, selectors["ai_generated_switch"], timeout_ms=5000)
                             except Exception:
                                 pass
 
-                        await _wait_until_enabled(page, selectors["post_button"], timeout_ms=45000)
+                        await _wait_until_enabled(page, selectors["post_button"], timeout_ms=60000)
                         step = "submit_post"
-                        await human_move_and_click(page, selectors["post_button"])
+                        await human_move_and_click(page, selectors["post_button"], timeout_ms=15000)
                         try:
-                            await human_move_and_click(page, selectors["confirm_modal_post"], timeout_ms=3000)
+                            await human_move_and_click(page, selectors["confirm_modal_post"], timeout_ms=4000)
                         except Exception:
                             pass
 
-                        await asyncio.sleep(3.5)
+                        await asyncio.sleep(6.0)
                         await page.screenshot(path=str(job_dir / "tt_upload_confirm.png"))
                         return UploadResult(
                             status="COMPLETED",
                             url=page.url,
                             message="Uploaded to TikTok Studio.",
                         )
+                    except Exception as exc:
+                        diag = await save_diagnostic_bundle(page, job_dir, "tiktok", step, str(exc))
+                        status = "UPLOAD_SUBMITTED_UNVERIFIED" if step == "submit_post" else "FAILED_RETRYABLE"
+                        return UploadResult(
+                            status=status,
+                            message=f"TikTok upload interrupted at '{step}': {exc}",
+                            diagnostic_dir=str(diag),
+                        )
             except Exception as exc:
-                diag = await save_diagnostic_bundle(page, job_dir, "tiktok", step, str(exc))
-                status = "UPLOAD_SUBMITTED_UNVERIFIED" if step == "submit_post" else "FAILED_RETRYABLE"
+                diag = await save_diagnostic_bundle(None, job_dir, "tiktok", step, str(exc))
                 return UploadResult(
-                    status=status,
-                    message=f"TikTok upload interrupted at '{step}': {exc}",
+                    status="FAILED_RETRYABLE",
+                    message=f"TikTok upload session failed at '{step}': {exc}",
                     diagnostic_dir=str(diag),
                 )

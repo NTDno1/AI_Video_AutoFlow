@@ -1,22 +1,18 @@
 {
   "studio_url": "https://www.tiktok.com/tiktokstudio/upload",
   "file_input": "input[type='file'][accept*='video'], input[type='file']",
-  "caption_editor": "div[contenteditable='true'][role='textbox'], .public-DraftEditor-content",
+  "caption_editor": "div[contenteditable='true'][role='textbox'], .public-DraftEditor-content, div[contenteditable='true']",
   "show_more_toggle": "button:has-text('Show more'), button:has-text('Xem thêm'), div[role='button']:has-text('Show more'), div[role='button']:has-text('Xem thêm')",
   "ai_generated_switch": "[data-e2e='aigc_switch'], div:has-text('AI-generated content') input[type='checkbox'], div:has-text('Nội dung do AI tạo') input[type='checkbox'], div:has-text('Nội dung do AI tạo') [role='switch']",
   "visibility_select": "[data-e2e='visibility_select'], div[role='combobox']",
   "visibility_private_option": "div[role='option']:has-text('Only you'), div[role='option']:has-text('Chỉ mình tôi'), div[role='option']:has-text('Private'), div[role='option']:has-text('Riêng tư')",
   "post_button": "button[data-e2e='post_video_button'], button:has-text('Post'), button:has-text('Đăng')",
-  "confirm_modal_post": "button:has-text('Post now'), button:has-text('Đăng ngay')",
+  "confirm_modal_post": "button:has-text('Post now'), button:has-text('Đăng ngay'), button:has-text('Continue to post'), button:has-text('Tiếp tục đăng')",
   "content_list_url": "https://www.tiktok.com/tiktokstudio/content",
   "auth_indicators": [
     "tiktok.com/login",
     "/login",
-    "verify",
-    "captcha",
-    "2fa",
-    "security check",
-    "đăng nhập",
-    "xác minh"
+    "/signin",
+    "/challenge"
   ]
 }
