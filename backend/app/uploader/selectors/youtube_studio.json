@@ -1,0 +1,24 @@
+{
+  "studio_url": "https://studio.youtube.com",
+  "create_button": "ytcp-button#create-icon, button[aria-label*='Create'], #upload-icon",
+  "upload_menu_item": "tp-yt-paper-item#text-item-0, [test-id='upload-beta']",
+  "file_input": "input[type='file']",
+  "title_textbox": "#textbox[aria-label*='title' i], ytcp-social-suggestions-textbox#title-textarea #textbox",
+  "description_textbox": "ytcp-social-suggestions-textbox#description-textarea #textbox",
+  "not_made_for_kids_radio": "tp-yt-paper-radio-button[name='VIDEO_MADE_FOR_KIDS_NOT_MFK']",
+  "show_more_button": "ytcp-button#toggle-button",
+  "altered_content_yes": "tp-yt-paper-radio-button[name='HAS_ALTERED_CONTENT_YES'], [name='VIDEO_CONTAINS_ALTERED_CONTENT_YES']",
+  "next_button": "ytcp-button#next-button",
+  "visibility_private": "tp-yt-paper-radio-button[name='PRIVATE']",
+  "visibility_unlisted": "tp-yt-paper-radio-button[name='UNLISTED']",
+  "visibility_public": "tp-yt-paper-radio-button[name='PUBLIC']",
+  "done_button": "ytcp-button#done-button",
+  "published_link": "a.ytcp-video-info[href*='youtu.be'], a[href*='youtube.com/shorts/'], a[href*='watch?v=']",
+  "auth_indicators": [
+    "accounts.google.com",
+    "signin",
+    "challenge",
+    "verify it's you",
+    "2-step verification"
+  ]
+}

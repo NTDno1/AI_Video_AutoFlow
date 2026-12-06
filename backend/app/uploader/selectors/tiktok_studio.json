@@ -1,0 +1,18 @@
+{
+  "studio_url": "https://www.tiktok.com/tiktokstudio/upload",
+  "file_input": "input[type='file'][accept*='video'], input[type='file']",
+  "caption_editor": "div[contenteditable='true'][role='textbox'], .public-DraftEditor-content",
+  "show_more_toggle": "button:has-text('Show more'), div:has-text('Show more')",
+  "ai_generated_switch": "div:has-text('AI-generated content') input[type='checkbox'], [data-e2e='aigc_switch']",
+  "visibility_select": "[data-e2e='visibility_select'], div[role='combobox']",
+  "post_button": "button[data-e2e='post_video_button'], button:has-text('Post')",
+  "confirm_modal_post": "button:has-text('Post now')",
+  "content_list_url": "https://www.tiktok.com/tiktokstudio/content",
+  "auth_indicators": [
+    "login",
+    "verify",
+    "captcha",
+    "2fa",
+    "security check"
+  ]
+}
