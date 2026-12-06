@@ -39,8 +39,10 @@ class ProfileMutexManager:
         lock_file = profile_path / ".autoflow.lock"
 
         if channel.is_profile_locked or lock_file.exists():
-            holder = channel.locked_by or "another process"
-            raise ProfileLockError(f"Profile '{channel_id}' is currently locked by {holder}")
+            holder = channel.locked_by
+            if not holder and lock_file.exists():
+                holder = lock_file.read_text(encoding="utf-8", errors="ignore").strip()
+            raise ProfileLockError(f"Profile '{channel_id}' is currently locked by {holder or 'another process'}")
 
         channel.is_profile_locked = True
         channel.locked_by = owner

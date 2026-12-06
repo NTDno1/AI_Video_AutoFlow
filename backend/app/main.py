@@ -45,6 +45,7 @@ _SCHEDULER = AsyncIOScheduler()
 def _seed_defaults(db: Session) -> None:
     settings = get_settings()
     if db.scalar(select(func.count(Channel.id))) == 0:
+        shared_profile = str(settings.profiles_dir / "chrome_shared")
         db.add_all(
             [
                 Channel(
@@ -54,7 +55,7 @@ def _seed_defaults(db: Session) -> None:
                     niche="Công nghệ & Mẹo AI thực chiến",
                     format_preset="9:16_shorts",
                     voice=settings.default_voice,
-                    profile_dir=str(settings.profiles_dir / "yt_shorts_01"),
+                    profile_dir=shared_profile,
                     require_manual_approval=True,
                     ai_disclosure_default=True,
                     visibility="private",
@@ -66,7 +67,7 @@ def _seed_defaults(db: Session) -> None:
                     niche="Thủ thuật AI & Tự động hóa",
                     format_preset="9:16_shorts",
                     voice=settings.default_voice,
-                    profile_dir=str(settings.profiles_dir / "tiktok_acc_01"),
+                    profile_dir=shared_profile,
                     require_manual_approval=True,
                     ai_disclosure_default=True,
                     visibility="private",

@@ -429,6 +429,7 @@ async def run_job_pipeline(
                             job_dir=job_dir,
                             video_path=video_file,
                             metadata=meta.get("tiktok", {"caption": job.title}),
+                            visibility=channel.visibility,
                             is_unverified_retry=is_unverified,
                             dry_run=job.dry_run_upload,
                         )

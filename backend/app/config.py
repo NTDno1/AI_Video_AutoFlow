@@ -75,6 +75,7 @@ class Settings(BaseSettings):
     workspace_max_gb: float = Field(default=3.0)
     retention_hours: int = Field(default=24)
     browser_channel: str = Field(default="chrome")
+    chrome_cdp_url: str = Field(default="")
     browser_disk_cache_bytes: int = Field(default=52_428_800)  # 50 MB
     default_voice: str = Field(default="vi-VN-HoaiMyNeural")
 

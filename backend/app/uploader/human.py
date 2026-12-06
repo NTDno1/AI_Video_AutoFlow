@@ -55,8 +55,9 @@ async def detect_auth_required(page: Any, auth_indicators: list[str]) -> str | N
             return f"URL indicates authentication/verification required ({current_url})"
     try:
         body_text = (await page.inner_text("body"))[:3000].lower()
+        auth_verbs = ("sign in", "verify", "login", "captcha", "đăng nhập", "xác minh", "mã xác thực")
         for ind in auth_indicators:
-            if ind.lower() in body_text and ("sign in" in body_text or "verify" in body_text or "login" in body_text or "captcha" in body_text):
+            if ind.lower() in body_text and any(v in body_text for v in auth_verbs):
                 return f"Page requires manual user verification/login ('{ind}')"
     except Exception:
         pass
